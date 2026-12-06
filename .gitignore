@@ -1,0 +1,22 @@
+# build output
+build/
+build-*/
+cmake-build-*/
+
+# CMake artefacts
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+
+# editors / OS
+.vscode/
+.idea/
+.cache/
+*.swp
+.DS_Store
+
+# binaries
+bin/
+*.o
+*.a
+*.so
