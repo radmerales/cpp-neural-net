@@ -19,11 +19,13 @@ namespace nn {
             std::size_t cols() const noexcept {return cols_;};
             std::size_t size() const noexcept {return rows_*cols_;};
     
-            Scalar&         operator()(std::size_t i, std::size_t j) noexcept;
-            const Scalar&   operator()(std::size_t i, std::size_t j) const noexcept;
+            Scalar&         operator()(std::size_t i, std::size_t j) noexcept
+                { return data_[i * cols_ + j]; }
+            const Scalar&   operator()(std::size_t i, std::size_t j) const noexcept
+                { return data_[i * cols_ + j]; }
 
-            Scalar*         data() noexcept;
-            const Scalar*   data() const noexcept;
+            Scalar*         data() noexcept         { return data_.data(); }
+            const Scalar*   data() const noexcept   { return data_.data(); }
 
             void fill(Scalar v) noexcept;
 
