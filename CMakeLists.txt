@@ -37,10 +37,19 @@ add_executable(nn apps/main.cpp)
 target_link_libraries(nn PRIVATE nn_lib nn_sanitize)
 
 # --- Tests ------------------------------------------------------------------
-enable_testing()
+include(CTest)
 
 add_executable(nn_tests
     tests/tensor_test.cpp
 )
 target_link_libraries(nn_tests PRIVATE nn_lib nn_sanitize)
 add_test(NAME tensor_tests COMMAND nn_tests)
+
+# Convenience target: build what changed, then run the tests.
+#   cmake --build build --target check
+add_custom_target(check
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+    DEPENDS nn_tests
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    USES_TERMINAL
+)

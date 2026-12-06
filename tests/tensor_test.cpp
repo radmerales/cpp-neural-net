@@ -19,6 +19,11 @@ static void test_default_ctor() {
     CHECK(t.size() == 0);
 }
 
+static void test_fill_operation() {
+    nn::Tensor t;
+    t.fill(10);
+}
+
 int main(){
     test_default_ctor();
 
