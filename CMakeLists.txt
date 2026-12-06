@@ -65,8 +65,11 @@ target_link_libraries(nn_tests PRIVATE
 
 # gtest_main supplies main(); gtest_discover_tests() registers each TEST() as
 # its own ctest entry, so `ctest -N` lists them and you can run one by name.
+# GTEST_BRIEF=1 keeps the per-binary output to failures + a summary line.
 include(GoogleTest)
-gtest_discover_tests(nn_tests)
+gtest_discover_tests(nn_tests
+    PROPERTIES ENVIRONMENT "GTEST_BRIEF=1"
+)
 
 # Convenience target: build what changed, then run the tests.
 #   cmake --build --preset check

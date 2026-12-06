@@ -30,9 +30,19 @@ namespace nn {
 
             void fill(Scalar v) noexcept;
 
+            // operations
+            Tensor& operator+=(const Tensor& rhs);
+            Tensor& operator*=(Scalar s);
+            bool operator==(const Tensor& other) const = default;
+
         private:
             std::size_t rows_ = 0;
             std::size_t cols_ = 0;
             std::vector<Scalar> data_;
     };
+
+    Tensor operator+(Tensor lhs, const Tensor& rhs);
+    Tensor operator*(Tensor lhs, Scalar s);
+    Tensor operator*(Scalar s, Tensor t);
+
 } // namespace nn
