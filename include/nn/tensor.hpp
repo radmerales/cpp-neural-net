@@ -28,8 +28,8 @@ namespace nn {
             void fill(Scalar v) noexcept;
 
         private:
-            std::size_t rows_;
-            std::size_t cols_;
+            std::size_t rows_ = 0;
+            std::size_t cols_ = 0;
             std::vector<Scalar> data_;
     };
 } // namespace nn

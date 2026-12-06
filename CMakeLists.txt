@@ -38,15 +38,38 @@ target_link_libraries(nn PRIVATE nn_lib nn_sanitize)
 
 # --- Tests ------------------------------------------------------------------
 include(CTest)
+include(FetchContent)
+
+# `SYSTEM` marks the dependency's include dirs as system headers, so the
+# -Wconversion/-Wshadow flags from nn_warnings don't fire inside gtest's own
+# headers. Fetched once into build/_deps/, then cached.
+FetchContent_Declare(
+    googletest
+    SYSTEM
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG        v1.17.0
+    GIT_SHALLOW    TRUE
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)   # keeps MSVC happy
+FetchContent_MakeAvailable(googletest)
 
 add_executable(nn_tests
     tests/tensor_test.cpp
 )
-target_link_libraries(nn_tests PRIVATE nn_lib nn_sanitize)
-add_test(NAME tensor_tests COMMAND nn_tests)
+target_link_libraries(nn_tests PRIVATE
+    nn_lib
+    nn_warnings
+    nn_sanitize
+    GTest::gtest_main
+)
+
+# gtest_main supplies main(); gtest_discover_tests() registers each TEST() as
+# its own ctest entry, so `ctest -N` lists them and you can run one by name.
+include(GoogleTest)
+gtest_discover_tests(nn_tests)
 
 # Convenience target: build what changed, then run the tests.
-#   cmake --build build --target check
+#   cmake --build --preset check
 add_custom_target(check
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS nn_tests
