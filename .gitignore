@@ -9,7 +9,10 @@ CMakeFiles/
 compile_commands.json
 
 # editors / OS
-.vscode/
+.vscode/*
+!.vscode/c_cpp_properties.json
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 .cache/
 *.swp

@@ -1,0 +1,8 @@
+# Read the compile flags CMake generated. Used by clangd, which is what the
+# VS Code "clangd" extension and most other editors/modal editors drive.
+# Regenerate with:  cmake --preset dev
+CompileFlags:
+  CompilationDatabase: build
+
+Diagnostics:
+  UnusedIncludes: Strict

@@ -1,0 +1,25 @@
+{
+    // Use CMakePresets.json as the single source of truth for build config,
+    // so the CMake Tools extension and the command line agree.
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+
+    // IntelliSense reads the flags CMake generated, instead of guessing.
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+    "C_Cpp.default.cppStandard": "c++20",
+    "C_Cpp.default.cStandard": "c17",
+
+    "files.associations": {
+        "*.hpp": "cpp",
+        "*.tpp": "cpp"
+    },
+    "search.exclude": {
+        "**/build": true,
+        "**/build-rel": true
+    },
+    "files.watcherExclude": {
+        "**/build/**": true,
+        "**/build-rel/**": true
+    }
+}

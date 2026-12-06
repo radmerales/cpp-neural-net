@@ -19,7 +19,8 @@
       "binaryDir": "${sourceDir}/build-rel",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "NN_SANITIZE": "OFF"
+        "NN_SANITIZE": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     }
   ],
