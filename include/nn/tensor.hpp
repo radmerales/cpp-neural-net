@@ -1,0 +1,35 @@
+#pragma once
+
+#include <cstddef>
+#include <vector>
+#include <cassert>
+
+namespace nn {
+
+    using Scalar = float;
+
+    class Tensor {
+        public:
+            // constructors and possible overloads
+            Tensor() = default;
+            Tensor(std::size_t rows, std::size_t cols);
+            Tensor(std::size_t rows, std::size_t cols, Scalar fill);
+
+            std::size_t rows() const noexcept {return rows_;};
+            std::size_t cols() const noexcept {return cols_;};
+            std::size_t size() const noexcept {return rows_*cols_;};
+    
+            Scalar&         operator()(std::size_t i, std::size_t j) noexcept;
+            const Scalar&   operator()(std::size_t i, std::size_t j) const noexcept;
+
+            Scalar*         data() noexcept;
+            const Scalar*   data() const noexcept;
+
+            void fill(Scalar v) noexcept;
+
+        private:
+            std::size_t rows_;
+            std::size_t cols_;
+            std::vector<Scalar> data_;
+    };
+} // namespace nn

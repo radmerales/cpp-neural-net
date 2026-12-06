@@ -4,27 +4,43 @@ project(cpp_neural_net LANGUAGES CXX)
 
 # --- Language settings -------------------------------------------------------
 set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)   # fail loudly instead of silently downgrading
-set(CMAKE_CXX_EXTENSIONS OFF)         # -std=c++20, not -std=gnu++20
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-# --- Executable --------------------------------------------------------------
-add_executable(nn
-    apps/main.cpp
+# --- Interface targets: settings that get *shared*, not duplicated -----------
+# INTERFACE library = a bag of usage requirements. Nothing is compiled.
+add_library(nn_warnings INTERFACE)
+target_compile_options(nn_warnings INTERFACE
+    -Wall -Wextra -Wpedantic
+    -Wconversion        # catches double->float, size_t->int narrowing
+    -Wshadow            # catches a local hiding an outer name
 )
 
-# Only this target sees include/ (yet). PRIVATE = not propagated to anything else.
-target_include_directories(nn PRIVATE include)
-
-# Warnings on for us, not for third-party targets.
-target_compile_options(nn PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-)
-
-# --- Optional: sanitizers ----------------------------------------------------
 option(NN_SANITIZE "Build with AddressSanitizer + UBSan" OFF)
+add_library(nn_sanitize INTERFACE)
 if(NN_SANITIZE)
-    target_compile_options(nn PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer -g)
-    target_link_options(nn PRIVATE -fsanitize=address,undefined)
+    target_compile_options(nn_sanitize INTERFACE
+        -fsanitize=address,undefined -fno-omit-frame-pointer -g)
+    target_link_options(nn_sanitize INTERFACE
+        -fsanitize=address,undefined)
 endif()
+
+# --- Core library: all the logic, no main() ---------------------------------
+add_library(nn_lib
+    src/nn/tensor.cpp
+)
+target_include_directories(nn_lib PUBLIC include)
+target_link_libraries(nn_lib PRIVATE nn_warnings nn_sanitize)
+
+# --- Executables: thin, one per use case ------------------------------------
+add_executable(nn apps/main.cpp)
+target_link_libraries(nn PRIVATE nn_lib nn_sanitize)
+
+# --- Tests ------------------------------------------------------------------
+enable_testing()
+
+add_executable(nn_tests
+    tests/tensor_test.cpp
+)
+target_link_libraries(nn_tests PRIVATE nn_lib nn_sanitize)
+add_test(NAME tensor_tests COMMAND nn_tests)
