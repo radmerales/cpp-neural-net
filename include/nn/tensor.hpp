@@ -15,6 +15,7 @@ namespace nn {
             Tensor(std::size_t rows, std::size_t cols);
             Tensor(std::size_t rows, std::size_t cols, Scalar fill);
 
+            // values and properties
             std::size_t rows() const noexcept {return rows_;};
             std::size_t cols() const noexcept {return cols_;};
             std::size_t size() const noexcept {return rows_*cols_;};
