@@ -28,6 +28,30 @@ nn::Tensor expected_like(const nn::Tensor& a, F f) {
     return out;
 }
 
+// n×n identity. Multiplying by it must return the other operand unchanged,
+// which makes it a direct probe for stride/index mistakes.
+nn::Tensor identity(std::size_t n) {
+    nn::Tensor t(n, n);
+    for (std::size_t i = 0; i < n; ++i)
+        t(i, i) = 1.0f;
+    return t;
+}
+
+// Reference matmul written purely in logical (i, j) terms via operator().
+// The implementation under test is the only place that touches flat offsets,
+// so a stride bug there cannot hide inside this reference.
+nn::Tensor matmul_reference(const nn::Tensor& a, const nn::Tensor& b) {
+    nn::Tensor out(a.rows(), b.cols());
+    for (std::size_t r = 0; r < a.rows(); ++r)
+        for (std::size_t c = 0; c < b.cols(); ++c) {
+            nn::Scalar sum = 0.0f;
+            for (std::size_t k = 0; k < a.cols(); ++k)
+                sum += a(r, k) * b(k, c);
+            out(r, c) = sum;
+        }
+    return out;
+}
+
 } // namespace
 
 // ============================================================================
@@ -295,4 +319,164 @@ TEST(TensorOps, TensorMatricMultiplication) {
     expected(1, 0) = 12028.0f;   expected(1, 1) = 12040.0f;
 
     EXPECT_EQ(result, expected);
+}
+
+// ============================================================================
+// Matrix multiply — operator*(const Tensor&, const Tensor&)
+// ============================================================================
+
+TEST(TensorMatmul, ResultShapeIsRowsByCols) {
+    // m×k · k×p -> m×p. Getting this wrong (e.g. reusing lhs.cols() as the
+    // output stride) is the classic matmul bug, and it shows up as a shape
+    // mismatch long before it shows up as a wrong number.
+    const nn::Tensor a = ramp(2, 3, 0.0f);
+    const nn::Tensor b = ramp(3, 4, 0.0f);
+
+    const nn::Tensor c = a * b;
+
+    EXPECT_EQ(c.rows(), std::size_t{2});
+    EXPECT_EQ(c.cols(), std::size_t{4});
+    EXPECT_EQ(c.size(), std::size_t{8});
+}
+
+TEST(TensorMatmul, HandComputedTwoByTwo) {
+    // [1 2] . [5 6] = [19 22]
+    // [3 4]   [7 8]   [43 50]
+    // Small enough to verify on paper, and asymmetric: a transposed or
+    // mis-strided read cannot coincidentally produce the right numbers.
+    nn::Tensor a(2, 2);
+    a(0, 0) = 1.0f;  a(0, 1) = 2.0f;
+    a(1, 0) = 3.0f;  a(1, 1) = 4.0f;
+
+    nn::Tensor b(2, 2);
+    b(0, 0) = 5.0f;  b(0, 1) = 6.0f;
+    b(1, 0) = 7.0f;  b(1, 1) = 8.0f;
+
+    nn::Tensor expected(2, 2);
+    expected(0, 0) = 19.0f;  expected(0, 1) = 22.0f;
+    expected(1, 0) = 43.0f;  expected(1, 1) = 50.0f;
+
+    EXPECT_EQ(a * b, expected);
+}
+
+TEST(TensorMatmul, LeftAndRightIdentity) {
+    // A·I == A and I·A == A. Both orders matter: the two products use
+    // different strides for the identity operand.
+    const nn::Tensor a = ramp(4, 3, 1.0f);
+
+    EXPECT_EQ(a * identity(3), a);      // 4×3 · 3×3
+    EXPECT_EQ(identity(4) * a, a);      // 4×4 · 4×3
+}
+
+TEST(TensorMatmul, MatrixTimesColumnVector) {
+    // The shape every layer will use: weights(m,k) · x(k,1) -> m×1
+    const nn::Tensor w = ramp(3, 4, 0.0f);
+    const nn::Tensor x = ramp(4, 1, 10.0f);
+
+    const nn::Tensor y = w * x;
+
+    ASSERT_EQ(y.rows(), std::size_t{3});
+    ASSERT_EQ(y.cols(), std::size_t{1});
+
+    for (std::size_t r = 0; r < y.rows(); ++r) {
+        float dot = 0.0f;
+        for (std::size_t k = 0; k < w.cols(); ++k)
+            dot += w(r, k) * x(k, 0);
+        SCOPED_TRACE(testing::Message() << "row " << r);
+        EXPECT_FLOAT_EQ(y(r, 0), dot);
+    }
+}
+
+TEST(TensorMatmul, RowVectorTimesMatrix) {
+    const nn::Tensor x = ramp(1, 4, 0.0f);
+    const nn::Tensor w = ramp(4, 3, 10.0f);
+
+    const nn::Tensor y = x * w;
+
+    ASSERT_EQ(y.rows(), std::size_t{1});
+    ASSERT_EQ(y.cols(), std::size_t{3});
+
+    for (std::size_t c = 0; c < y.cols(); ++c) {
+        float dot = 0.0f;
+        for (std::size_t k = 0; k < x.cols(); ++k)
+            dot += x(0, k) * w(k, c);
+        SCOPED_TRACE(testing::Message() << "col " << c);
+        EXPECT_FLOAT_EQ(y(0, c), dot);
+    }
+}
+
+TEST(TensorMatmul, MatchesReferenceOnNonSquareShapes) {
+    // Different m, k and p, so every stride in the implementation is distinct.
+    // ramp() keeps every value an exact integer, so float sums are exact here.
+    const nn::Tensor a = ramp(4, 5, 0.0f);
+    const nn::Tensor b = ramp(5, 3, 1000.0f);
+
+    const nn::Tensor expected = matmul_reference(a, b);
+    const nn::Tensor result = a * b;
+
+    ASSERT_EQ(result.rows(), expected.rows());
+    ASSERT_EQ(result.cols(), expected.cols());
+
+    for (std::size_t r = 0; r < result.rows(); ++r)
+        for (std::size_t c = 0; c < result.cols(); ++c) {
+            SCOPED_TRACE(testing::Message() << "at (" << r << ", " << c << ")");
+            EXPECT_FLOAT_EQ(result(r, c), expected(r, c));
+        }
+}
+
+TEST(TensorMatmul, ShapeMismatchThrows) {
+    const nn::Tensor a = ramp(2, 3, 0.0f);          // 2×3
+    const nn::Tensor same_shape = ramp(2, 3, 0.0f); // 3 != 2
+    const nn::Tensor wrong_rows = ramp(4, 2, 0.0f); // 3 != 4
+
+    EXPECT_THROW((a * same_shape), std::invalid_argument);
+    EXPECT_THROW((a * wrong_rows), std::invalid_argument);
+}
+
+TEST(TensorMatmul, ZeroInnerDimensionGivesZeroMatrix) {
+    // k == 0: the sum over k is empty, so the result is the additive identity.
+    // This pins the convention down; if you decide instead that k == 0 is an
+    // error, flip this test to EXPECT_THROW.
+    const nn::Tensor a(3, 0);
+    const nn::Tensor b(0, 4);
+
+    const nn::Tensor c = a * b;
+
+    EXPECT_EQ(c.rows(), std::size_t{3});
+    EXPECT_EQ(c.cols(), std::size_t{4});
+    EXPECT_EQ(c, nn::Tensor(3, 4, 0.0f));
+}
+
+TEST(TensorMatmul, DoesNotDisturbOperands) {
+    nn::Tensor a = ramp(2, 3, 0.0f);
+    nn::Tensor b = ramp(3, 2, 100.0f);
+    const nn::Tensor a_before = a, b_before = b;
+
+    (void)(a * b);
+
+    EXPECT_EQ(a, a_before);
+    EXPECT_EQ(b, b_before);
+}
+
+TEST(TensorMatmul, ResultSharesNoStorageWithOperands) {
+    nn::Tensor a = ramp(2, 2, 1.0f);
+    const nn::Tensor identity_2 = identity(2);
+
+    nn::Tensor c = a * identity_2;
+    const nn::Scalar untouched = a(0, 0);
+
+    c(0, 0) = -99.0f;
+
+    EXPECT_FLOAT_EQ(a(0, 0), untouched);        // writing to c must not reach a
+    EXPECT_FLOAT_EQ(c(0, 0), -99.0f);           // ...and the write did land
+}
+
+TEST(TensorMatmul, ScalarOverloadStillMeansScaling) {
+    // Three operator* overloads now exist. Adding (Tensor, Tensor) must not
+    // capture the scalar cases, or every `t * 2.0f` silently becomes matmul.
+    const nn::Tensor t = ramp(2, 2, 1.0f);
+
+    EXPECT_FLOAT_EQ((t * 2.0f)(1, 0), 2.0f * t(1, 0));
+    EXPECT_FLOAT_EQ((2.0f * t)(1, 0), 2.0f * t(1, 0));
+    EXPECT_FLOAT_EQ((t * 2)(1, 0), 2.0f * t(1, 0));     // int literal
 }
