@@ -44,9 +44,10 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 ## Track B — ML Implementation
 
 ### B1. Optimization techniques (Goal 3)
-- [ ] Correct-but-slow baseline, measured
+- [x] Correct-but-slow baseline (naive `i-j-k` matmul exists)
+- [ ] Correct-but-slow baseline, **measured**
 - [ ] Contiguous memory layout for tensors
-- [ ] Loop ordering / cache-friendly traversal
+- [ ] Loop ordering / cache-friendly traversal (`i-k-j`)
 - [ ] Avoiding allocations in hot loops
 - [ ] SIMD / vectorization
 - [ ] Multithreaded matmul or batch processing
@@ -56,7 +57,7 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 ### B2. Implementing ML at a low level (Goal 4)
 - [x] Tensor type: 2D shape, contiguous row-major storage
 - [x] Element-wise arithmetic (`+=`, `*=`, `+`, `*` both orders)
-- [ ] Matrix multiply (the actual hot path)
+- [x] Matrix multiply (the actual hot path) — correct, but naive `i-j-k` order
 - [ ] Generalize tensor to N-d shapes / strides
 - [ ] Dense/linear layer
 - [ ] Activation functions
