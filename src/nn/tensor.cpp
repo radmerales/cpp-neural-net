@@ -41,8 +41,8 @@ Tensor operator*(const Tensor& lhs, const Tensor& rhs){
     Tensor result(lhs.rows(), rhs.cols(), 0);
 
     for (size_t r = 0; r<lhs.rows(); r++){
-        for (size_t c = 0; c<rhs.cols(); c++){
-            for (size_t k = 0; k<lhs.cols(); k++){
+        for (size_t k = 0; k<lhs.cols(); k++){
+            for (size_t c = 0; c<rhs.cols(); c++){
                 result.data()[r*rhs.cols() + c] += lhs.data()[r*lhs.cols()+k] * rhs.data()[k*rhs.cols() + c];
             }
         }
