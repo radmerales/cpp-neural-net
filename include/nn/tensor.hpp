@@ -44,5 +44,6 @@ namespace nn {
     Tensor operator+(Tensor lhs, const Tensor& rhs);
     Tensor operator*(Tensor lhs, Scalar s);
     Tensor operator*(Scalar s, Tensor t);
+    Tensor operator*(const Tensor& lhs, const Tensor& rhs);
 
 } // namespace nn

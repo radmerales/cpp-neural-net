@@ -32,6 +32,25 @@ Tensor& Tensor::operator*=(Scalar s){
     return *this;
 }
 
+Tensor operator*(const Tensor& lhs, const Tensor& rhs){
+    if (lhs.cols() != rhs.rows()){
+        if (rhs.cols() == lhs.rows()) std::invalid_argument("L_cols x R_rows mismatch. but R_cols and L_rows match, maybe the tensors are in the wrong order.");
+        throw std::invalid_argument("L_cols x R_rows mismatch.");
+    }
+
+    Tensor result(lhs.rows(), rhs.cols(), 0);
+
+    for (size_t r = 0; r<lhs.rows(); r++){
+        for (size_t c = 0; c<rhs.cols(); c++){
+            for (size_t k = 0; k<lhs.cols(); k++){
+                result.data()[r*rhs.cols() + c] += lhs.data()[r*lhs.cols()+k] * rhs.data()[k*rhs.cols() + c];
+            }
+        }
+    }
+
+    return result;
+}
+
 Tensor operator+(Tensor lhs, const Tensor& rhs) { lhs += rhs; return lhs; }
 Tensor operator*(Tensor lhs, Scalar s)          { lhs *= s;   return lhs; }
 Tensor operator*(Scalar s, Tensor t)            { t *= s;     return t; }

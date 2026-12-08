@@ -280,3 +280,19 @@ TEST(TensorOps, MatchesElementwiseReference) {
             EXPECT_FLOAT_EQ(scaled(i, j), 0.5f * s);
         }
 }
+
+TEST(TensorOps, TensorMatricMultiplication) {
+    nn::Tensor a = ramp(2, 3, 0.0f);
+    const nn::Tensor b = ramp(3, 2, 1000.0f);
+
+    const nn::Tensor result = a * b;
+
+    EXPECT_EQ(result.rows(), std::size_t{2});
+    EXPECT_EQ(result.cols(), std::size_t{2});
+
+    nn::Tensor expected(2, 2);
+    expected(0, 0) =  3010.0f;   expected(0, 1) =  3013.0f;
+    expected(1, 0) = 12028.0f;   expected(1, 1) = 12040.0f;
+
+    EXPECT_EQ(result, expected);
+}
