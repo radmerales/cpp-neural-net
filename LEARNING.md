@@ -8,16 +8,28 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 ## Track A — C++
 
 ### A1. Structuring a C++ application (Goal 1)
-- [ ] Directory layout: `include/`, `src/`, `apps/`, `tests/`, `benchmarks/`
-- [ ] Thin `main()` — argument parsing + wiring only
-- [ ] Core logic isolated in a library target (no I/O in core)
-- [ ] Clear dependency direction (core does not depend on app/IO)
-- [ ] CMake: one library target + thin executable targets
-- [ ] Namespaces mirroring directory structure
-- [ ] Header/implementation split, and why it exists
+- [x] Directory layout: `include/`, `src/`, `apps/`, `tests/`
+- [x] Thin `main()` — argument parsing + wiring only
+- [x] Core logic isolated in a library target (no I/O in core)
+- [x] Clear dependency direction (core does not depend on app/IO)
+- [x] CMake: one library target + thin executable targets
+- [x] Namespaces mirroring directory structure (`nn::` in `include/nn/`)
+- [x] Header/implementation split, and why it exists
+- [x] Interface targets for shared settings (`nn_warnings`, `nn_sanitize`)
+- [x] `PRIVATE` / `PUBLIC` / `INTERFACE` chosen on purpose, not by copy-paste
+- [x] Dependency fetched and marked `SYSTEM` (gtest headers stay quiet)
+- [x] Single-command loop: `cmake --build --preset check`
+- [ ] `benchmarks/` target, separate from tests
+- [ ] Third-party math library added as a real dependency (Eigen/blas)
 
 ### A2. Core language + advanced C++ (Goal 2)
-- [ ] Value categories, references, `const` correctness
+- [x] `const` correctness: const/non-const accessor pair, `const&` params
+- [x] `noexcept` on accessors that cannot fail
+- [x] Rule of 0 — `std::vector` owns storage, no hand-written copy/move/dtor
+- [x] Value semantics for operators (`operator+` takes by value, mutates, returns)
+- [x] Exceptions for contract violations (`std::invalid_argument` on shape mismatch)
+- [x] Defaulted comparison (`operator== = default`)
+- [ ] Value categories, references, `const` correctness (deep pass)
 - [ ] RAII and deterministic destruction
 - [ ] Rule of 0/3/5 — move semantics
 - [ ] Smart pointers: `unique_ptr` vs `shared_ptr` vs raw non-owning
@@ -42,7 +54,10 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 - [ ] Profiling before/after each change
 
 ### B2. Implementing ML at a low level (Goal 4)
-- [ ] Tensor type (shape, strides, storage)
+- [x] Tensor type: 2D shape, contiguous row-major storage
+- [x] Element-wise arithmetic (`+=`, `*=`, `+`, `*` both orders)
+- [ ] Matrix multiply (the actual hot path)
+- [ ] Generalize tensor to N-d shapes / strides
 - [ ] Dense/linear layer
 - [ ] Activation functions
 - [ ] Loss function
@@ -56,7 +71,7 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 
 ## Milestones
 - [ ] M1: Single-file toy network trains XOR
-- [ ] M2: Split into `nn` library + `apps/train.cpp`
+- [~] M2: Split into `nn` library + `apps/train.cpp` (library split done, `train` app pending)
 - [ ] M3: MNIST ingests and trains
 - [ ] M4: Baseline performance measured and documented
 - [ ] M5: At least one optimization proven with benchmarks
