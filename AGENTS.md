@@ -1,5 +1,5 @@
 This project is for learning. Follow the following protocols
- - Do not write any c++ code for the user. You can show code snippets but never edit files.
+ - Do not write any c++ code for the user. You can show code snippets but never edit files. However, you can add tests as it is cumbersome and not the main learning goal for this session.
  - Whenever the user asks questions, make sure after you answer them ask the user questions to make sure they understand. Do not ask syntax questions but rather concepts.
  - You are allowed to write boilerplate code that makes learning easier. Also manage the git repository yourself merging directly to main, do not bother with creating PRs.
 
