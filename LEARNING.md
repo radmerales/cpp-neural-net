@@ -19,7 +19,7 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 - [x] `PRIVATE` / `PUBLIC` / `INTERFACE` chosen on purpose, not by copy-paste
 - [x] Dependency fetched and marked `SYSTEM` (gtest headers stay quiet)
 - [x] Single-command loop: `cmake --build --preset check`
-- [ ] `benchmarks/` target, separate from tests
+- [x] `benchmarks/` target, separate from tests (`NN_BENCHMARKS` option, `--preset bench`)
 - [ ] Third-party math library added as a real dependency (Eigen/blas)
 
 ### A2. Core language + advanced C++ (Goal 2)
@@ -45,13 +45,13 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 
 ### B1. Optimization techniques (Goal 3)
 - [x] Correct-but-slow baseline (naive `i-j-k` matmul exists)
-- [ ] Correct-but-slow baseline, **measured**
+- [x] Correct-but-slow baseline, **measured** (`i-k-j`, Release: ~13 GFLOPS at n=128–256, 10.8 at n=512)
 - [ ] Contiguous memory layout for tensors
 - [ ] Loop ordering / cache-friendly traversal (`i-k-j`)
 - [ ] Avoiding allocations in hot loops
 - [ ] SIMD / vectorization
 - [ ] Multithreaded matmul or batch processing
-- [ ] Benchmark harness (report timings, compare layouts)
+- [~] Benchmark harness (reports timings; no layout comparison yet, allocates per rep)
 - [ ] Profiling before/after each change
 
 ### B2. Implementing ML at a low level (Goal 4)

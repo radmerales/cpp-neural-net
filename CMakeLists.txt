@@ -36,6 +36,27 @@ target_link_libraries(nn_lib PRIVATE nn_warnings nn_sanitize)
 add_executable(nn apps/main.cpp)
 target_link_libraries(nn PRIVATE nn_lib nn_sanitize)
 
+# --- Benchmarks --------------------------------------------------------------
+# OFF by default: benchmarks must be compiled Optimized/Release to mean anything,
+# and you don't want them in the Debug+sanitizer loop (`--preset check`).
+# Enable with: cmake --preset bench
+option(NN_BENCHMARKS "Build the benchmark executables" OFF)
+
+if(NN_BENCHMARKS)
+    add_executable(nn_bench benchmarks/matmul_bench.cpp)
+    target_link_libraries(nn_bench PRIVATE nn_lib nn_warnings nn_sanitize)
+
+    # `bench` > `nn_bench`: Google Benchmark uses the same `benchmark` name, so
+    # prefix ours. The custom target is what lets `cmake --build --preset bench`
+    # build *and* run in one step, mirroring the `check` target.
+    add_custom_target(bench
+        COMMAND nn_bench
+        DEPENDS nn_bench
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        USES_TERMINAL
+    )
+endif()
+
 # --- Tests ------------------------------------------------------------------
 include(CTest)
 include(FetchContent)

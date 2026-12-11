@@ -22,6 +22,18 @@
         "NN_SANITIZE": "OFF",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
+    },
+    {
+      "name": "bench",
+      "displayName": "Release + benchmarks (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-bench",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "NN_SANITIZE": "OFF",
+        "NN_BENCHMARKS": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -38,6 +50,12 @@
     {
       "name": "release",
       "configurePreset": "release"
+    },
+    {
+      "name": "bench",
+      "displayName": "Build, then run the benchmarks",
+      "configurePreset": "bench",
+      "targets": ["bench"]
     }
   ]
 }
