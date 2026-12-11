@@ -46,9 +46,13 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 ### B1. Optimization techniques (Goal 3)
 - [x] Correct-but-slow baseline (naive `i-j-k` matmul exists)
 - [x] Correct-but-slow baseline, **measured** (`i-k-j`, Release: ~13 GFLOPS at n=128–256, 10.8 at n=512)
-- [ ] Contiguous memory layout for tensors
-- [ ] Loop ordering / cache-friendly traversal (`i-k-j`)
-- [ ] Avoiding allocations in hot loops
+- [x] Contiguous memory layout for tensors (row-major `std::vector<Scalar>`)
+- [x] Loop ordering / cache-friendly traversal (`i-k-j`)
+- [~] Avoiding allocations in hot loops
+  - [x] Contract tests for `nn::matmul(a, b, out)` (`tests/matmul_into_test.cpp`)
+  - [ ] `nn::matmul` declaration + definition (no allocation, overwrites `out`)
+  - [ ] `operator*` reimplemented on top of `nn::matmul` (one kernel, two entry points)
+  - [ ] Benchmark: 4-lambda decomposition (harness / alloc / alloc+matmul / matmul alone)
 - [ ] SIMD / vectorization
 - [ ] Multithreaded matmul or batch processing
 - [~] Benchmark harness (reports timings; no layout comparison yet, allocates per rep)
@@ -57,7 +61,7 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 ### B2. Implementing ML at a low level (Goal 4)
 - [x] Tensor type: 2D shape, contiguous row-major storage
 - [x] Element-wise arithmetic (`+=`, `*=`, `+`, `*` both orders)
-- [x] Matrix multiply (the actual hot path) — correct, but naive `i-j-k` order
+- [x] Matrix multiply (the actual hot path) — correct, `i-k-j`, ~13 GFLOPS at n=128–256
 - [ ] Generalize tensor to N-d shapes / strides
 - [ ] Dense/linear layer
 - [ ] Activation functions
