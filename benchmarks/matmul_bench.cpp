@@ -31,7 +31,6 @@ metrics benchmark(F f, int reps){
     }
     std::sort(samples.begin(), samples.end());
     
-    
     double mean = std::accumulate(samples.begin(), samples.end(), 0.0) / static_cast<int>(samples.size());
     double variance = samples_squared_sum / static_cast<double>(samples.size()) - mean*mean;
     return metrics{
