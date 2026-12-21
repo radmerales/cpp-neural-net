@@ -36,8 +36,9 @@ Tensor &Tensor::operator*=(Scalar s) {
 Tensor operator*(const Tensor &lhs, const Tensor &rhs) {
   if (lhs.cols() != rhs.rows()) {
     if (rhs.cols() == lhs.rows())
-      std::invalid_argument("L_cols x R_rows mismatch. but R_cols and L_rows "
-                            "match, maybe the tensors are in the wrong order.");
+      throw std::invalid_argument(
+          "L_cols x R_rows mismatch. but R_cols and L_rows "
+          "match, maybe the tensors are in the wrong order.");
     throw std::invalid_argument("L_cols x R_rows mismatch.");
   }
 
@@ -56,11 +57,11 @@ Tensor operator*(const Tensor &lhs, const Tensor &rhs) {
 }
 
 void matmul(const Tensor &a, const Tensor &b, Tensor &out) {
-  out.fill(0.0f);
   if (a.cols() != b.rows()) {
     if (b.cols() == a.rows())
-      std::invalid_argument("L_cols x R_rows mismatch. but R_cols and L_rows "
-                            "match, maybe the tensors are in the wrong order.");
+      throw std::invalid_argument(
+          "L_cols x R_rows mismatch. but R_cols and L_rows "
+          "match, maybe the tensors are in the wrong order.");
     throw std::invalid_argument("L_cols x R_rows mismatch.");
   }
 
@@ -71,6 +72,8 @@ void matmul(const Tensor &a, const Tensor &b, Tensor &out) {
   if (&a == &out || &b == &out) {
     throw std::invalid_argument("Inputs cannot be the out");
   }
+
+  out.fill(0.0f);
 
   for (size_t r = 0; r < a.rows(); r++) {
     for (size_t k = 0; k < a.cols(); k++) {
