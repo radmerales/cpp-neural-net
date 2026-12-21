@@ -46,4 +46,5 @@ namespace nn {
     Tensor operator*(Scalar s, Tensor t);
     Tensor operator*(const Tensor& lhs, const Tensor& rhs);
 
+    void matmul(const Tensor& a, const Tensor& b, Tensor& out);
 } // namespace nn

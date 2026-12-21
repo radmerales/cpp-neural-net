@@ -56,6 +56,7 @@ Tensor operator*(const Tensor &lhs, const Tensor &rhs) {
 }
 
 void matmul(const Tensor &a, const Tensor &b, Tensor &out) {
+  out.fill(0.0f);
   if (a.cols() != b.rows()) {
     if (b.cols() == a.rows())
       std::invalid_argument("L_cols x R_rows mismatch. but R_cols and L_rows "
@@ -63,10 +64,14 @@ void matmul(const Tensor &a, const Tensor &b, Tensor &out) {
     throw std::invalid_argument("L_cols x R_rows mismatch.");
   }
 
-  if (a.rows() != out.rows() && b.cols() != out.cols()) {
+  if (a.rows() != out.rows() || b.cols() != out.cols()) {
     throw std::invalid_argument("Out has wrong dimensions");
   }
-    
+
+  if (&a == &out || &b == &out) {
+    throw std::invalid_argument("Inputs cannot be the out");
+  }
+
   for (size_t r = 0; r < a.rows(); r++) {
     for (size_t k = 0; k < a.cols(); k++) {
       for (size_t c = 0; c < b.cols(); c++) {
