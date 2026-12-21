@@ -50,8 +50,8 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 - [x] Loop ordering / cache-friendly traversal (`i-k-j`)
 - [~] Avoiding allocations in hot loops
   - [x] Contract tests for `nn::matmul(a, b, out)` (`tests/matmul_into_test.cpp`)
-  - [ ] `nn::matmul` declaration + definition (no allocation, overwrites `out`)
-  - [ ] `operator*` reimplemented on top of `nn::matmul` (one kernel, two entry points)
+  - [x] `nn::matmul` declaration + definition (no allocation, overwrites `out`)
+  - [x] `operator*` reimplemented on top of `nn::matmul` (one kernel, two entry points)
   - [ ] Benchmark: 4-lambda decomposition (harness / alloc / alloc+matmul / matmul alone)
 - [ ] SIMD / vectorization
 - [ ] Multithreaded matmul or batch processing
