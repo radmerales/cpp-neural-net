@@ -11,7 +11,11 @@ This project is for learning. Follow the following protocols
 3. Learn optimization techniques for how we can improve learning of neural networks
 4. Practice implementing machine learning in low level languages
 
+#### Learning structure
+
+1. You are in-charge of creating tests, even if they are in c++. Make the tests descriptive and make sure that you output what is wrong when the tests fail. Think of the tests as being the checker when doing competitive programming.
+2. I will be filling up the main c++ code. I should include edge cases and make sure that everything works. Edge cases should be covered inside of test cases.
+
 #### Log
 
 - Keep a checklist of our goals and create sublists for those goals and check whether or not we have achieved them. Separate them into c++ and ml-implementation.
-
