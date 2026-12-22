@@ -95,8 +95,9 @@ gtest_discover_tests(nn_tests
 
 # Convenience target: build what changed, then run the tests.
 #   cmake --build --preset check
+# `--parallel` with no level lets ctest use the machine's logical CPU count.
 add_custom_target(check
-    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure --parallel
     DEPENDS nn_tests
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     USES_TERMINAL
