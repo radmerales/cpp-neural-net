@@ -28,6 +28,7 @@ endif()
 # --- Core library: all the logic, no main() ---------------------------------
 add_library(nn_lib
     src/nn/tensor.cpp
+    src/nn/layer.cpp
 )
 target_include_directories(nn_lib PUBLIC include)
 target_link_libraries(nn_lib PRIVATE nn_warnings nn_sanitize)
