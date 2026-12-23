@@ -13,12 +13,16 @@ class Layer {
 public:
   Layer(std::size_t in_dim, std::size_t out_dim);
 
+  Tensor Forward(Tensor &input);
+  void set_weights(Tensor &new_weights);
+  void set_bias(Tensor &new_bias);
+
 private:
   std::size_t input_dimension;
   std::size_t output_dimension;
 
-  std::vector<Scalar> weights;
-  std::vector<Scalar> bias;
+  Tensor weights;
+  Tensor bias;
 };
 
 } // namespace nn
