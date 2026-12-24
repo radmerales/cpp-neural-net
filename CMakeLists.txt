@@ -79,6 +79,7 @@ add_executable(nn_tests
     tests/tensor_test.cpp
     tests/matmul_into_test.cpp
     tests/layer_test.cpp
+    tests/relu_test.cpp
 )
 target_link_libraries(nn_tests PRIVATE
     nn_lib
