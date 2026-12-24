@@ -1,5 +1,6 @@
 #include "nn/tensor.hpp"
 #include <cassert>
+#include <cstddef>
 #include <stdexcept>
 
 namespace nn {

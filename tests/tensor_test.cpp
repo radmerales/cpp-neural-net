@@ -141,6 +141,96 @@ TEST(Tensor, ConstAccess) {
 }
 
 // ============================================================================
+// map: element-wise transformation
+// ============================================================================
+
+TEST(TensorMap, AppliesLambdaToEveryElementAndPreservesShape) {
+  const nn::Tensor input = ramp(2, 3, -2.0f);
+  const nn::Tensor expected =
+      expected_like(input, [](float v) { return 2.0f * v + 1.0f; });
+
+  const nn::Tensor out = input.map([](float v) { return 2.0f * v + 1.0f; });
+
+  EXPECT_EQ(out.rows(), input.rows());
+  EXPECT_EQ(out.cols(), input.cols());
+  EXPECT_EQ(out, expected);
+}
+
+TEST(TensorMap, HandComputedValues) {
+  nn::Tensor input(2, 2);
+  input(0, 0) = -1.5f;
+  input(0, 1) = 0.0f;
+  input(1, 0) = 2.5f;
+  input(1, 1) = 4.0f;
+
+  const nn::Tensor out =
+      input.map([](float v) { return v < 0.0f ? 0.0f : v; });
+
+  ASSERT_EQ(out.rows(), std::size_t{2});
+  ASSERT_EQ(out.cols(), std::size_t{2});
+  EXPECT_FLOAT_EQ(out(0, 0), 0.0f);
+  EXPECT_FLOAT_EQ(out(0, 1), 0.0f);
+  EXPECT_FLOAT_EQ(out(1, 0), 2.5f);
+  EXPECT_FLOAT_EQ(out(1, 1), 4.0f);
+}
+
+TEST(TensorMap, DoesNotModifyInput) {
+  nn::Tensor input = ramp(2, 3, 1.0f);
+  const nn::Tensor before = input;
+
+  (void)input.map([](float v) { return -v; });
+
+  EXPECT_EQ(input, before);
+}
+
+TEST(TensorMap, CapturingLambdaUsesCapturedState) {
+  const nn::Tensor input = ramp(1, 4, -2.0f); // -2 -1 0 1
+  const float slope = 0.1f;
+
+  const nn::Tensor out = input.map([slope](float v) {
+    return v > 0.0f ? v : slope * v;
+  });
+
+  // Expected leaky ReLU values computed element by element.
+  EXPECT_FLOAT_EQ(out(0, 0), -0.2f);
+  EXPECT_FLOAT_EQ(out(0, 1), -0.1f);
+  EXPECT_FLOAT_EQ(out(0, 2), 0.0f);
+  EXPECT_FLOAT_EQ(out(0, 3), 1.0f);
+}
+
+TEST(TensorMap, EmptyTensorProducesEmptyTensor) {
+  const nn::Tensor input;
+  const nn::Tensor out = input.map([](float v) { return v + 1.0f; });
+
+  EXPECT_EQ(out.rows(), std::size_t{0});
+  EXPECT_EQ(out.cols(), std::size_t{0});
+  EXPECT_EQ(out.size(), std::size_t{0});
+}
+
+TEST(TensorMap, OutputIsIndependentOfInput) {
+  nn::Tensor input = ramp(1, 2, 3.0f); // 3 4
+  nn::Tensor out = input.map([](float v) { return v * 2.0f; });
+
+  input(0, 0) = -99.0f;
+  out(0, 1) = -77.0f;
+
+  EXPECT_FLOAT_EQ(input(0, 1), 4.0f);
+  EXPECT_FLOAT_EQ(input(0, 0), -99.0f);
+  EXPECT_FLOAT_EQ(out(0, 0), 6.0f);
+  EXPECT_FLOAT_EQ(out(0, 1), -77.0f);
+}
+
+TEST(TensorMap, RepeatedCallsAreDeterministic) {
+  const nn::Tensor input = ramp(2, 2, -3.0f);
+  auto square = [](float v) { return v * v; };
+
+  const nn::Tensor first = input.map(square);
+  const nn::Tensor second = input.map(square);
+
+  EXPECT_EQ(first, second);
+}
+
+// ============================================================================
 // operator+=
 // ============================================================================
 
