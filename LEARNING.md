@@ -63,10 +63,16 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 - [x] Element-wise arithmetic (`+=`, `*=`, `+`, `*` both orders)
 - [x] Matrix multiply (the actual hot path) — correct, `i-k-j`, ~13 GFLOPS at n=128–256
 - [ ] Generalize tensor to N-d shapes / strides
-- [ ] Dense/linear layer
-- [ ] Activation functions
+- [x] Dense/linear layer (forward pass)
+- [x] Activation functions (ReLU, Sigmoid forward pass)
 - [ ] Loss function
 - [ ] Backpropagation / autodiff
+  - [ ] `Layer::Backward` contract + cached forward state
+  - [ ] `Linear::Backward` (input, weight, bias gradients)
+  - [ ] `ReLU` / `Sigmoid` backward passes
+  - [ ] Loss gradient (MSE, then BCE)
+  - [ ] Numerical gradient check (finite differences)
+  - [ ] Sequential network container + reverse pass loop
 - [ ] Optimizer (SGD, then Adam)
 - [ ] Dataset loading
 - [ ] Training loop + evaluation
