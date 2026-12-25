@@ -67,12 +67,18 @@ Two tracks: **C++** (goals 1, 2) and **ML Implementation** (goals 3, 4).
 - [x] Activation functions (ReLU, Sigmoid forward pass)
 - [ ] Loss function
 - [ ] Backpropagation / autodiff
-  - [ ] `Layer::Backward` contract + cached forward state
-  - [ ] `Linear::Backward` (input, weight, bias gradients)
-  - [ ] `ReLU` / `Sigmoid` backward passes
-  - [ ] Loss gradient (MSE, then BCE)
-  - [ ] Numerical gradient check (finite differences)
+  - [ ] Stage 0: scalar chain rule by hand
+  - [ ] Tensor transpose helper (or direct loops) for weight gradients
+  - [ ] `Layer`: non-const `Forward` + pure virtual `Backward`
+  - [ ] Cache forward state in Linear / ReLU / Sigmoid
+  - [ ] `Linear::Backward`: `dX`, `dW`, `dB` + gradient accessors
+  - [ ] `Sigmoid::Backward`: `g * y * (1 - y)`
+  - [ ] `ReLU::Backward`: `g * (x > 0)`
+  - [ ] MSE loss forward + gradient
+  - [ ] Finite-difference gradient check for each layer
+  - [ ] Finite-difference gradient check for a full network
   - [ ] Sequential network container + reverse pass loop
+  - [ ] SGD update step
 - [ ] Optimizer (SGD, then Adam)
 - [ ] Dataset loading
 - [ ] Training loop + evaluation
